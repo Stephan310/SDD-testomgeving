@@ -94,4 +94,4 @@ De calculatie moet (MUST) decimale tekst met komma of punt zonder duizendtalsche
 
 #### Scenario: K – Net onder de aftrekgrens
 - **WHEN** de wand 1 × 1 m meet met een opening van 0,49999999999999999999 m²
-- **AND** is de uitkomst 1,00 m² en € 85,00.
+- **THEN** is de uitkomst 1,00 m² en € 85,00.
