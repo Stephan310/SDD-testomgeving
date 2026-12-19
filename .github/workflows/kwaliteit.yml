@@ -1,0 +1,44 @@
+name: Kwaliteitscontrole
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  kwaliteit:
+    name: Kwaliteitscontrole
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Controleer vereiste bestanden
+        run: |
+          for bestand in wandcalculatie.test.js openspec/config.yaml openspec/specs/wandcalculatie/spec.md; do
+            test -f "$bestand" && test -s "$bestand" || { echo "::error::Ontbrekend of leeg bestand $bestand"; exit 1; }
+          done
+
+      - name: Voer alle Node.js-tests uit
+        shell: bash
+        run: |
+          # Zonder procesisolatie telt Node een leeg testbestand niet als geslaagde test.
+          node --test --test-isolation=none --test-reporter=tap | tee "$RUNNER_TEMP/tests.tap"
+          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/tests.tap" || {
+            echo "::error::Geen geslaagde tests uitgevoerd"
+            exit 1
+          }
+
+      - name: Valideer alle OpenSpec-specificaties en wijzigingen strikt
+        run: |
+          npm install --prefix "$RUNNER_TEMP/openspec" --ignore-scripts --no-audit --no-fund @fission-ai/openspec@2.0.0
+          "$RUNNER_TEMP/openspec/node_modules/.bin/openspec" validate --all --strict
