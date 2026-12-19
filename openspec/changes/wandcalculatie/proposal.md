@@ -2,12 +2,13 @@
 
 ## Why
 
-Bij kleine openingen en afronding kunnen calculaties uiteenlopen. Twaalf fictieve voorbeelden maken de verwachte uitkomsten vooraf controleerbaar.
+Bij kleine openingen en afronding kunnen calculaties uiteenlopen. Fictieve voorbeelden maken de verwachte uitkomsten vooraf controleerbaar.
 
 ## What Changes
 
 - Leg de rekenregels en voorbeelden 1–8 uit de historische bron [Issue #6](https://github.com/Stephan310/SDD-testomgeving/issues/6) vast.
 - Vul ze aan met scenario’s A–D voor gelijke openingen, precisie, negatieve invoer en eindafronding.
+- Verwerk de goedgekeurde besluiten in scenario’s E–K en implementeer alle scenario’s met automatische tests.
 
 ## Capabilities
 
@@ -16,14 +17,7 @@ Bij kleine openingen en afronding kunnen calculaties uiteenlopen. Twaalf fictiev
 
 ### Modified Capabilities
 
+
 ## Impact
 
-Deze wijziging voegt uitsluitend OpenSpec-documentatie en bijbehorende metadata toe. De functie en geautomatiseerde tests volgen pas na goedkeuring.
-
-## Domeinvragen voor de opdrachtgever
-
-- Zijn lengte, hoogte of openingsoppervlakte van nul toegestaan?
-- Wat geldt als de aftrek precies de hele wand beslaat?
-- Wat geldt als alle openingen samen de wand overschrijden, maar de aftrekbare openingen binnen de wand passen?
-
-Deze gevallen hebben nog geen vastgestelde uitkomst.
+Een nieuwe JavaScript-module voor Node.js en bijbehorende tests volstaan. Er komen geen externe afhankelijkheden, gebruikersinterface of opslag. De besluiten over nulwaarden, volledige aftrek en fysieke ruimte staan in de specificatie.

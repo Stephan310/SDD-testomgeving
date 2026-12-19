@@ -1,20 +1,19 @@
-# Technisch voorstel
+# Technisch ontwerp
 
 ## Context
 
-Uitgangspunt voor de latere uitvoering is JavaScript op Node.js zonder externe afhankelijkheden. De domeinvragen staan in proposal.md.
+JavaScript op Node.js met uitsluitend ingebouwde modules.
 
 ## Goals / Non-Goals
 
-De berekening moet onafhankelijk van schermopmaak te controleren zijn. Een gebruikersinterface en opslag vallen buiten dit ontwerp.
+Eén zelfstandige functie voor één wand. Geen opslag of schermopmaak.
 
 ## Decisions
 
-- Gebruik één functie met wandmaten en een lijst van openingen. Een verzameling unieke waarden zou in scenario A een opening verliezen.
-- Stel decimale invoer voor als tekst en reken intern met gehele getallen (BigInt) en een decimale schaal per waarde. Zo blijven ook halve centen exact. Binaire kommagetallen kunnen bij een afrondingsgrens afwijken.
-- Controleer de invoer vóór de selectie voor aftrek. Anders kan een negatieve opening als kleine opening verdwijnen.
+- De module wandcalculatie.js exporteert berekenWand. Elke maat is tekst met cijfers en eventueel één punt of komma tussen cijfers. Een enkel scheidingsteken is altijd decimaal. Openingen vormen een expliciete lijst die duplicaten behoudt.
+- Voorbeeld: `berekenWand("2,5", "2.0", [])` geeft `{ nettoM2: "5,00", kostenEUR: "425,00" }`. Bij `berekenWand("0", "2", [])` volgt een uitzondering met de melding dat lengte groter dan nul moet zijn.
+- Gebruik BigInt met een macht van tien als schaal om binaire afrondingsfouten te vermijden. Breng product en openingen op dezelfde schaal. Controleer de fysieke som vóór selectie en rond oppervlakte en bedrag onafhankelijk af.
 
 ## Risks / Trade-offs
 
-- Verschillende schalen maken optellen en vergelijken foutgevoeliger. Breng waarden eerst op dezelfde schaal en controleer dit met scenario’s 3–5 en B.
-- Een onbekende invoerconventie kan tot verkeerde interpretatie leiden. Spreek vóór implementatie de decimale schrijfwijze en de vorm van resultaten en fouten af.
+De schaal groeit met de invoerprecisie. Controleer gemengde precisies en grenswaarden met de ingebouwde Node.js-testrunner.

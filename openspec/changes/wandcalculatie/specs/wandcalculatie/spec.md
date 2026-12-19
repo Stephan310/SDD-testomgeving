@@ -62,3 +62,37 @@ De calculatie moet (MUST) bij ongeldige invoer een duidelijke foutmelding geven.
 #### Scenario: C – Negatieve opening
 - **WHEN** de wand 10 × 3 m meet met één opening van −1 m²
 - **THEN** meldt de calculatie dat de openingsoppervlakte negatief is.
+
+### Requirement: Positieve invoer en fysieke ruimte
+De calculatie moet (MUST) lengte, hoogte en iedere opening strikt positief verlangen. Een lege lijst mag. Ga uit van niet-overlappende openingen. Controleer vóór selectie voor aftrek dat de som van alle openingen hoogstens het bruto oppervlak is. Volledige aftrek mag. Geef bij elke fout alleen een begrijpelijke melding zonder deelresultaat.
+
+#### Scenario: E – Nulwaarden
+- **WHEN** bij 2 × 2 m met één opening van 1 m² afzonderlijk de lengte, hoogte of opening door nul wordt vervangen
+- **THEN** volgt telkens alleen een foutmelding over de betreffende nulwaarde.
+
+#### Scenario: F – Volledige aftrek
+- **WHEN** de wand 2 × 2 m meet met openingen van 1,50 en 2,50 m²
+- **THEN** is de uitkomst 0,00 m² en € 0,00.
+
+#### Scenario: G – Kleine opening past niet
+- **WHEN** de wand 5 × 2 m meet met openingen van 9,80 en 0,40 m²
+- **THEN** volgt alleen de melding dat de openingen samen de bruto oppervlakte overschrijden.
+
+#### Scenario: H – Precies passend inclusief kleine opening
+- **WHEN** de wand 5 × 2 m meet met openingen van 9,60 en 0,40 m²
+- **THEN** is de uitkomst 0,40 m² en € 34,00.
+
+### Requirement: Decimale invoer en uitvoer
+De calculatie moet (MUST) decimale tekst met komma of punt zonder duizendtalscheiding exact verwerken. Beide resultaten hebben precies twee decimalen.
+
+#### Scenario: I – Gemengde schrijfwijze en lege lijst
+- **WHEN** de maten "2,5" en "2.0" zijn met een lege lijst
+- **THEN** zijn de resultaten "5,00" en "425,00".
+
+#### Scenario: J – Duizendtalscheiding
+- **WHEN** de lengte "1.000,00" is bij hoogte "2" zonder openingen
+- **THEN** volgt alleen een foutmelding over de schrijfwijze van de lengte.
+
+#### Scenario: K – Net onder de aftrekgrens
+- **WHEN** de wand 1 × 1 m meet met een opening van 0,49999999999999999999 m²
+- **THEN** is de uitkomst 1,00 m² en € 85,00.
