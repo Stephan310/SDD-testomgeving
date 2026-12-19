@@ -42,7 +42,7 @@ function berekenWand(lengte, hoogte, openingen) {
   }
   return {
     nettoM2: tweeDecimalen(netto, schaal),
-    kostenEUR: tweeDecimalen(netto * 86n, schaal),
+    kostenEUR: tweeDecimalen(netto * 85n, schaal),
   };
 }
 
