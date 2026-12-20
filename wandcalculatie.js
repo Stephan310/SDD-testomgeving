@@ -1,6 +1,6 @@
 'use strict';
 
-function leesMaat(tekst, naam) {
+function leesPositiefGetal(tekst, naam) {
   if (typeof tekst !== 'string' || !/^-?[0-9]+([.,][0-9]+)?$/.test(tekst)) {
     throw new TypeError(naam + ' vereist decimale tekst zonder duizendtalscheiding.');
   }
@@ -18,14 +18,21 @@ function tweeDecimalen(waarde, schaal) {
   return String(centen / 100n) + ',' + String(centen % 100n).padStart(2, '0');
 }
 
-function berekenWand(lengte, hoogte, openingen) {
-  const l = leesMaat(lengte, 'Lengte');
-  const h = leesMaat(hoogte, 'Hoogte');
+function berekenWand(lengte, hoogte, openingen, prijsPerM2) {
+  if (prijsPerM2 === undefined) {
+    throw new TypeError('Prijs per m² is verplicht.');
+  }
+  if (typeof prijsPerM2 === 'string' && /^-?[0-9]+[.,][0-9]{3,}$/.test(prijsPerM2)) {
+    throw new RangeError('Prijs per m² mag maximaal twee decimalen hebben.');
+  }
+  const prijs = leesPositiefGetal(prijsPerM2, 'Prijs per m²');
+  const l = leesPositiefGetal(lengte, 'Lengte');
+  const h = leesPositiefGetal(hoogte, 'Hoogte');
   if (!Array.isArray(openingen)) {
     throw new TypeError('Openingen moeten een lijst zijn.');
   }
 
-  const maten = Array.from(openingen, (tekst, i) => leesMaat(tekst, 'Opening ' + (i + 1)));
+  const maten = Array.from(openingen, (tekst, i) => leesPositiefGetal(tekst, 'Opening ' + (i + 1)));
   const productschaal = l.schaal * h.schaal;
   // Alle schalen zijn machten van tien, dus elke omrekening is exact.
   const schaal = maten.reduce((max, m) => m.schaal > max ? m.schaal : max, productschaal);
@@ -42,7 +49,7 @@ function berekenWand(lengte, hoogte, openingen) {
   }
   return {
     nettoM2: tweeDecimalen(netto, schaal),
-    kostenEUR: tweeDecimalen(netto * 85n, schaal),
+    kostenEUR: tweeDecimalen(netto * prijs.waarde, schaal * prijs.schaal),
   };
 }
 

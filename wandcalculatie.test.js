@@ -25,7 +25,7 @@ for (const [naam, lengte, hoogte, openingen, nettoM2, kostenEUR] of [
   ['verschillende schalen', '0.3', '3', ['0.5000', '0,4'], '0,40', '34,00'],
 ]) {
   test(naam, () => {
-    assert.deepEqual(berekenWand(lengte, hoogte, openingen), { nettoM2, kostenEUR });
+    assert.deepEqual(berekenWand(lengte, hoogte, openingen, '85,00'), { nettoM2, kostenEUR });
   });
 }
 
@@ -48,6 +48,41 @@ for (const [naam, lengte, hoogte, openingen, melding] of [
   ['ongeldige tweede opening', '2', '2', ['1', null], /Opening 2 vereist/],
 ]) {
   test(naam, () => {
-    assert.throws(() => berekenWand(lengte, hoogte, openingen), melding);
+    assert.throws(() => berekenWand(lengte, hoogte, openingen, '85,00'), melding);
   });
+}
+
+test('tarief per aanroep met gehele en decimale prijzen', () => {
+  for (const [prijs, kostenEUR] of [['95', '2660,00'], ['95,5', '2674,00'], ['95.50', '2674,00']]) {
+    assert.deepEqual(berekenWand('10', '3', ['2'], prijs), { nettoM2: '28,00', kostenEUR });
+  }
+});
+
+test('decimale prijs op ongeronde oppervlakte', () => {
+  assert.deepEqual(berekenWand('10', '3', ['0,504'], '12,50'), {
+    nettoM2: '29,50', kostenEUR: '368,70',
+  });
+});
+
+test('minimumprijs en afronding van een halve cent', () => {
+  assert.deepEqual(berekenWand('1', '1', [], '0,01'), { nettoM2: '1,00', kostenEUR: '0,01' });
+  assert.deepEqual(berekenWand('1', '0.5', [], '0.01'), { nettoM2: '0,50', kostenEUR: '0,01' });
+});
+
+test('prijs verplicht ook bij volledige aftrek', () => {
+  for (const openingen of [[], ['1']]) {
+    assert.throws(() => berekenWand('1', '1', openingen), /Prijs.*verplicht/);
+  }
+});
+
+for (const [prijzen, melding] of [
+  [['0', '0,00', '-0.01'], /Prijs.*groter dan nul/],
+  [['1,005', '85.000'], /Prijs.*maximaal twee decimalen/],
+  [['', null, 85, '€85', '1.000,00', '1e2', '1.', '.5', ' 1', '+1'], /Prijs.*decimale tekst/],
+]) {
+  for (const prijs of prijzen) {
+    test('ongeldige prijs ' + JSON.stringify(prijs), () => {
+      assert.throws(() => berekenWand('1', '1', [], prijs), melding);
+    });
+  }
 }
