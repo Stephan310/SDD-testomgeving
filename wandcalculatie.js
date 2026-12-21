@@ -18,7 +18,13 @@ function tweeDecimalen(waarde, schaal) {
   return String(centen / 100n) + ',' + String(centen % 100n).padStart(2, '0');
 }
 
-function berekenWand(lengte, hoogte, openingen, prijsPerM2) {
+function exactDecimaal(waarde, schaal) {
+  const decimalen = String(schaal).length - 1;
+  const fractie = String(waarde % schaal).padStart(decimalen, '0').replace(/0+$/, '');
+  return String(waarde / schaal) + ',' + fractie.padEnd(2, '0');
+}
+
+function berekenGrondslag(lengte, hoogte, openingen, prijsPerM2) {
   if (prijsPerM2 === undefined) {
     throw new TypeError('Prijs per m² is verplicht.');
   }
@@ -43,14 +49,47 @@ function berekenWand(lengte, hoogte, openingen, prijsPerM2) {
     throw new RangeError('De openingen zijn samen groter dan het bruto wandoppervlak.');
   }
 
-  let netto = bruto;
-  for (const m2 of oppervlakken) {
-    if (2n * m2 >= schaal) netto -= m2;
-  }
-  return {
+  let totaleAftrek = 0n;
+  const regels = oppervlakken.map(m2 => {
+    const wordtAfgetrokken = 2n * m2 >= schaal;
+    const aftrek = wordtAfgetrokken ? m2 : 0n;
+    totaleAftrek += aftrek;
+    return { m2, wordtAfgetrokken, aftrek };
+  });
+  const netto = bruto - totaleAftrek;
+  const resultaat = {
     nettoM2: tweeDecimalen(netto, schaal),
     kostenEUR: tweeDecimalen(netto * prijs.waarde, schaal * prijs.schaal),
   };
+  return { bruto, regels, totaleAftrek, netto, prijs, schaal, resultaat };
 }
 
-module.exports = { berekenWand };
+function berekenWand(lengte, hoogte, openingen, prijsPerM2) {
+  return berekenGrondslag(lengte, hoogte, openingen, prijsPerM2).resultaat;
+}
+
+function berekenWandUitgebreid(lengte, hoogte, openingen, prijsPerM2) {
+  const { bruto, regels, totaleAftrek, netto, prijs, schaal, resultaat } =
+    berekenGrondslag(lengte, hoogte, openingen, prijsPerM2);
+
+  return {
+    brutoM2Exact: exactDecimaal(bruto, schaal),
+    brutoM2: tweeDecimalen(bruto, schaal),
+    openingen: regels.map(({ m2, wordtAfgetrokken, aftrek }, i) => ({
+      nummer: i + 1,
+      oppervlakteM2Exact: exactDecimaal(m2, schaal),
+      oppervlakteM2: tweeDecimalen(m2, schaal),
+      wordtAfgetrokken,
+      aftrekM2Exact: exactDecimaal(aftrek, schaal),
+      aftrekM2: tweeDecimalen(aftrek, schaal),
+    })),
+    totaleAftrekM2Exact: exactDecimaal(totaleAftrek, schaal),
+    totaleAftrekM2: tweeDecimalen(totaleAftrek, schaal),
+    nettoM2Exact: exactDecimaal(netto, schaal),
+    nettoM2: resultaat.nettoM2,
+    prijsPerM2EUR: tweeDecimalen(prijs.waarde, prijs.schaal),
+    kostenEUR: resultaat.kostenEUR,
+  };
+}
+
+module.exports = { berekenWand, berekenWandUitgebreid };

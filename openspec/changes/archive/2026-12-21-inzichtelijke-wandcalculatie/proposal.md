@@ -20,6 +20,8 @@ Geen.
 
 ## Impact
 
-Bestaande gebruikers behouden hun aanroep en resultaat. Alleen gebruikers die de onderbouwing willen, kiezen de uitgebreide berekening. Na goedkeuring zijn wijzigingen voorzien in de JavaScript-module en aanvullende Node-tests. Geen interface voor eindgebruikers, nieuwe afhankelijkheden of wijzigingen aan projectinstellingen.
+Bestaande gebruikers behouden hun aanroep en resultaat. Alleen gebruikers die de onderbouwing willen, kiezen de uitgebreide berekening. De JavaScript-module en aanvullende Node-tests geven invulling aan dit voorstel. Geen interface voor eindgebruikers, nieuwe afhankelijkheden of wijzigingen aan projectinstellingen.
 
-Dit voorstel wacht op expliciete inhoudelijke goedkeuring van de opdrachtgever. Deze fase omvat uitsluitend specificatiedocumenten.
+## Goedkeuring
+
+De opdrachtgever heeft voorstelcommit `985a800387cdd9e7982b0ec74ec7ef2d809745ac` inclusief de twee ontwerpbesluiten bij PR #13 goedgekeurd voor implementatie. De onafhankelijke beoordeling, persoonlijke praktijktest en definitieve vrijgave staan nog open.

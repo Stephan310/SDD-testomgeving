@@ -32,7 +32,7 @@ De uitgebreide berekening moet (MUST) voor iedere oppervlakte, inclusief elke af
 
 #### Scenario: Dezelfde presentatie aan weerszijden van de grens
 - **WHEN** bij 2 × 1 m en € 12,50 per m² achtereenvolgens "0,499" en "0.500" worden ingevoerd
-- **THEN** staat bij beide 0,50 m² als presentatie en blijft de eerste exact 0,499 m² met nee en 0,00 m² aftrek en de tweede exact 0,500 m² met ja en 0,50 m² aftrek
+- **THEN** staat bij beide 0,50 m² als presentatie en blijft de eerste exact 0,499 m² met nee en 0,00 m² aftrek en de tweede exact 0,50 m² met ja en 0,50 m² aftrek
 - **AND** is de totale aftrek 0,50 m², netto 1,50 m² en het totaal € 18,75.
 
 #### Scenario: Afgeronde regels tellen anders op
@@ -43,6 +43,13 @@ De uitgebreide berekening moet (MUST) voor iedere oppervlakte, inclusief elke af
 #### Scenario: Kosten zijn te herleiden tot de ongeronde oppervlakte
 - **WHEN** bij 10 × 3 m en € 12,50 per m² één opening van 0,504 m² wordt ingevoerd
 - **THEN** is de aftrek exact 0,504 m², netto exact 29,496 m² en weergegeven 29,50 m² en zijn de kosten € 368,70.
+
+### Requirement: Leesbare exacte waarden per opening
+De uitgebreide berekening moet (MUST) exacte oppervlakten als decimale tekst met een komma en minimaal twee decimalen geven. Laat overbodige eindnullen na de tweede decimaal weg. Het volgnummer, de exacte en afgeronde oppervlakten van opening en aftrek en het expliciete besluit volstaan. De oorspronkelijke schrijfwijze en een afzonderlijke toelichting per regel worden niet opgenomen.
+
+#### Scenario: Gehele invoer en eindnullen
+- **WHEN** bij 5 × 1 m en € 1,00 per m² de openingen "2" en "1,234500" worden ingevoerd
+- **THEN** zijn de exacte oppervlakten en aftrekken van regel 1 en 2 respectievelijk "2,00" en "1,2345" met beide besluiten ja en een exacte totale aftrek van "3,2345".
 
 ### Requirement: Gelijke invoer en behoud van de bestaande uitkomst
 De uitgebreide berekening moet (MUST) dezelfde invoer accepteren en afwijzen als de bestaande berekening, met dezelfde fout zonder deelresultaat. Alle openingen tellen mee voor de fysieke ruimte. De bestaande aanroep en het resultaat met uitsluitend `nettoM2` en `kostenEUR` moeten ongewijzigd blijven. Deze twee waarden moeten bij beide berekeningen identiek zijn.

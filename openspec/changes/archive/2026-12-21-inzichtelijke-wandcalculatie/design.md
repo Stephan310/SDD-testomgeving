@@ -10,15 +10,15 @@ Vast staan de herleidbaarheid per opening, behoud van de volgorde en alle bestaa
 
 ### Aanvullende functie met één rekenkern
 
-Stel naast de bestaande CommonJS-export `berekenWandUitgebreid(lengte, hoogte, openingen, prijsPerM2)` voor. De bestaande functie houdt haar naam, vier argumenten en exacte resultaatvorm. Beide functies gebruiken dezelfde interne berekening en formattering van netto en kosten. Een optionele modus op de bestaande functie zou twee resultaatvormen achter één aanroep introduceren.
+De aanvullende CommonJS-export is `berekenWandUitgebreid(lengte, hoogte, openingen, prijsPerM2)`. De bestaande functie houdt haar naam, vier argumenten en exacte resultaatvorm. Beide functies gebruiken dezelfde interne berekening en formattering van netto en kosten. Een optionele modus op de bestaande functie zou twee resultaatvormen achter één aanroep introduceren.
 
 1. Behoud de validatievolgorde van prijs, lengte, hoogte, lijst en individuele waarden. Controleer de som van alle openingen tegen bruto op de bestaande exacte schaal.
 2. Bepaal per opening één keer of tweemaal de geschaalde oppervlakte minstens de schaal is. Bewaar besluit en aftrek samen in invoervolgorde. Tel die aftrekken exact op en bepaal netto als bruto min die som.
 3. Vermenigvuldig de exacte netto waarde met de geschaalde prijs. Gebruik de bestaande eindafronding voor netto en kosten. Laat de eenvoudige functie alleen deze twee velden teruggeven. Formatteer de overige gegevens uitsluitend voor de uitgebreide functie.
 
-### Voorgesteld gegevenscontract
+### Goedgekeurd gegevenscontract
 
-Alle decimale waarden zijn tekst met een komma zonder duizendtalscheiding. Velden met `Exact` behouden alle betekenisvolle decimalen, met minimaal twee decimalen en zonder overbodige eindnullen daarna. Zo wordt "0.500" weergegeven als "0,50" met exact dezelfde waarde. Exact duidt op de getalswaarde. De oorspronkelijke schrijfwijze is een afzonderlijk beslispunt. Alle overige decimale velden hebben twee decimalen. Voorbeeld voor een wand van 2 × 1 m met "0,499" en "0.500" bij "12.5" per m²
+Alle decimale waarden zijn tekst met een komma zonder duizendtalscheiding. Velden met `Exact` behouden alle betekenisvolle decimalen, met minimaal twee decimalen en zonder overbodige eindnullen daarna. Zo wordt "0.500" weergegeven als "0,50" met exact dezelfde waarde. Exact duidt op de getalswaarde. Het volgnummer en de exacte numerieke waarde volstaan. De oorspronkelijke schrijfwijze wordt niet bewaard. Alle overige decimale velden hebben twee decimalen. Voorbeeld voor een wand van 2 × 1 m met "0,499" en "0.500" bij "12.5" per m²
 
 ```json
 {
@@ -47,11 +47,17 @@ Alle decimale waarden zijn tekst met een komma zonder duizendtalscheiding. Velde
 - Een berekening op basis van 29,50 m² × € 12,50 zou € 368,75 geven. De werkelijke grondslag van 29,496 m² verklaart € 368,70. Conversie naar JavaScript `Number` kan bovendien grensgevallen veranderen. Behoud gehele waarden en schalen intern.
 - Detailregels kosten ruimte evenredig met het aantal openingen. Alleen exacte waarden leveren zou minder velden vergen, maar iedere afnemer zou dan zelf de presentatie moeten afronden.
 
-## Open Questions
+## Goedgekeurde ontwerpbesluiten bij PR #13
 
-Ter inhoudelijke goedkeuring door de opdrachtgever
+1. Bewaar per opening het volgnummer en de exacte numerieke waarde. Zo worden "0.500", "0,499", "2" en "1,234500" respectievelijk "0,50", "0,499", "2,00" en "1,2345".
+2. De exacte oppervlakte, het expliciete besluit en de werkelijke aftrek volstaan. Er is geen afzonderlijke verklarende tekst per regel. De grens geldt per ongeronde opening vanaf 0,50 m² inclusief.
 
-- Volstaat de exacte numerieke waarde per opening of moet ook de letterlijke invoer, inclusief punt en eindnullen, terug te lezen zijn? Voorkeur is de numerieke waarde met volgnummer.
-- Is de combinatie van exacte maat en expliciet ja/nee voldoende als toelichting? Voorkeur is de vaste grens in de documentatie te verklaren en geen afzonderlijke reden per regel toe te voegen.
+## Praktijktest met Node.js
 
-De behandeling van 0,499 m² staat vast, ongeacht deze presentatiekeuzes.
+Voer vanuit de projectmap de volgende opdracht uit.
+
+```sh
+node -e "console.log(require('./wandcalculatie').berekenWandUitgebreid('10','3',['0,40','0,50','2,00'],'12,50'))"
+```
+
+Verwacht bij 30,00 m² bruto achtereenvolgens geen aftrek, 0,50 m² en 2,00 m² aftrek. Dat geeft 2,50 m² totale aftrek, 27,50 m² netto en € 343,75 bij € 12,50 per m².
